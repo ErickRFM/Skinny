@@ -1,0 +1,21 @@
+{{- range $name, $config := .Values.services }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+  ports:
+    - name: metrics
+      port: {{ $config.port }}
+      targetPort: metrics
+    {{- if $config.httpPort }}
+    - name: http
+      port: {{ $config.httpPort }}
+      targetPort: http
+    {{- end }}
+---
+{{- end }}

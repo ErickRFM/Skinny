@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "declaration": true,
+    "outDir": "dist",
+    "strict": true,
+    "target": "ES2022",
+    "module": "commonjs",
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts"]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "neon-ai-fintech",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Enterprise-grade AI trading fintech monorepo with Flutter, NestJS, Python AI services, MongoDB and Redis.",
+  "workspaces": [
+    "services/*",
+    "packages/contracts"
+  ],
+  "scripts": {
+    "dev:api": "npm run start:dev -w services/api-gateway",
+    "dev:market-stream": "npm run dev -w services/market-stream",
+    "dev:normalizer": "npm run dev -w services/market-normalizer",
+    "dev:signals": "npm run dev -w services/signal-engine",
+    "dev:paper": "npm run dev -w services/paper-trading",
+    "dev:ws-hub": "npm run dev -w services/websocket-hub",
+    "dev:copilot": "npm run dev -w services/ai-copilot",
+    "dev:sentiment": "npm run dev -w services/sentiment-engine",
+    "dev:quant": "npm run dev -w services/quant-engine",
+    "dev:execution": "npm run dev -w services/execution-engine",
+    "dev:tenant": "npm run dev -w services/tenant-manager",
+    "dev:billing": "npm run dev -w services/billing-engine",
+    "dev:copy": "npm run dev -w services/copy-trading",
+    "dev:marketplace": "npm run dev -w services/strategy-marketplace",
+    "dev:public-api": "npm run dev -w services/public-api",
+    "dev:ledger": "npm run dev -w services/ledger-core",
+    "dev:wallet": "npm run dev -w services/wallet-engine",
+    "dev:treasury": "npm run dev -w services/treasury-engine",
+    "dev:withdrawals": "npm run dev -w services/withdrawal-engine",
+    "dev:deposits": "npm run dev -w services/deposit-engine",
+    "dev:settlement": "npm run dev -w services/settlement-engine",
+    "dev:reconciliation": "npm run dev -w services/reconciliation-engine",
+    "dev:fraud": "npm run dev -w services/fraud-engine",
+    "dev:custody": "npm run dev -w services/custody-engine",
+    "dev:payments": "npm run dev -w services/payment-rails",
+    "dev:financial-audit": "npm run dev -w services/financial-audit",
+    "build": "npm run build -ws",
+    "lint": "npm run lint -ws",
+    "test": "npm run test -ws",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

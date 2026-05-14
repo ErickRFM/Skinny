@@ -1,0 +1,105 @@
+{
+  "uid": "neon-realtime-core",
+  "title": "Neon AI Realtime Core",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Event Throughput",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (event) (rate(neon_event_throughput_total[1m]))" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "WebSocket Connections",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [{ "expr": "neon_websocket_connections" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Signal Confidence",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "targets": [{ "expr": "neon_latest_signal_confidence" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Paper Equity",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "targets": [{ "expr": "neon_paper_equity" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Quant Liquidity",
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+      "targets": [{ "expr": "neon_quant_liquidity_score" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Execution Reports",
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (status) (rate(neon_execution_reports_total[1m]))" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Sentiment Manipulation Risk",
+      "gridPos": { "x": 0, "y": 24, "w": 12, "h": 8 },
+      "targets": [{ "expr": "neon_sentiment_manipulation_risk" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Portfolio Health",
+      "gridPos": { "x": 12, "y": 24, "w": 12, "h": 8 },
+      "targets": [{ "expr": "neon_portfolio_health" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Tenant API Quotas",
+      "gridPos": { "x": 0, "y": 32, "w": 12, "h": 8 },
+      "targets": [{ "expr": "neon_tenant_api_quota" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Billing Usage",
+      "gridPos": { "x": 12, "y": 32, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (metric) (rate(neon_billing_usage_total[5m]))" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Compliance Cases",
+      "gridPos": { "x": 0, "y": 40, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (severity) (rate(neon_compliance_cases_total[5m]))" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Audit Events",
+      "gridPos": { "x": 12, "y": 40, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (action) (rate(neon_audit_events_recorded_total[5m]))" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Ledger Journals",
+      "gridPos": { "x": 0, "y": 48, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (type) (rate(neon_ledger_journals_posted_total[5m]))" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Treasury Reserve Ratio",
+      "gridPos": { "x": 12, "y": 48, "w": 12, "h": 8 },
+      "targets": [{ "expr": "neon_treasury_reserve_ratio" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Fraud Alerts",
+      "gridPos": { "x": 0, "y": 56, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (action) (rate(neon_fraud_alerts_total[5m]))" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Reconciliation Status",
+      "gridPos": { "x": 12, "y": 56, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (source, status) (rate(neon_reconciliations_total[5m]))" }]
+    }
+  ]
+}

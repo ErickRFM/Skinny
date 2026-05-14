@@ -1,0 +1,78 @@
+image:
+  repository: neon-ai/node-service
+  tag: latest
+  pullPolicy: IfNotPresent
+
+env:
+  RABBITMQ_URL: amqp://rabbitmq:5672
+  REDIS_URL: redis://redis:6379
+  LIVE_TRADING_ENABLED: "false"
+  EXECUTION_KILL_SWITCH: "true"
+  CUSTODY_SIGNING_LIVE_ENABLED: "false"
+  PAYMENT_RAILS_LIVE_ENABLED: "false"
+
+services:
+  tenant-manager:
+    port: 9115
+    replicas: 2
+  billing-engine:
+    port: 9116
+    replicas: 2
+  copy-trading:
+    port: 9117
+    replicas: 2
+  strategy-marketplace:
+    port: 9118
+    replicas: 2
+  public-api:
+    port: 9119
+    httpPort: 3020
+    replicas: 3
+  social-engine:
+    port: 9120
+    replicas: 2
+  ranking-engine:
+    port: 9121
+    replicas: 2
+  notification-center:
+    port: 9122
+    replicas: 2
+  compliance-core:
+    port: 9123
+    replicas: 2
+  audit-forensics:
+    port: 9124
+    replicas: 2
+  ledger-core:
+    port: 9125
+    replicas: 3
+  wallet-engine:
+    port: 9126
+    replicas: 3
+  fraud-engine:
+    port: 9127
+    replicas: 2
+  deposit-engine:
+    port: 9128
+    replicas: 2
+  withdrawal-engine:
+    port: 9129
+    replicas: 2
+  custody-engine:
+    port: 9130
+    replicas: 2
+  payment-rails:
+    port: 9131
+    replicas: 2
+  settlement-engine:
+    port: 9132
+    replicas: 3
+  treasury-engine:
+    port: 9133
+    replicas: 2
+  reconciliation-engine:
+    port: 9134
+    replicas: 2
+  financial-audit:
+    port: 9135
+    replicas: 2

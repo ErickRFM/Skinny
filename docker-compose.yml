@@ -1,0 +1,696 @@
+services:
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    env_file: .env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongo
+      - redis
+      - ai-engine
+      - rabbitmq
+
+  event-bus:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/event-bus
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/event-bus
+    ports:
+      - "9100:9100"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  market-stream:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/market-stream
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/market-stream
+    ports:
+      - "9101:9101"
+    depends_on:
+      - event-bus
+
+  market-normalizer:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/market-normalizer
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/market-normalizer
+    ports:
+      - "9102:9102"
+    depends_on:
+      - event-bus
+
+  signal-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/signal-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/signal-engine
+    ports:
+      - "9103:9103"
+    depends_on:
+      - market-normalizer
+
+  paper-trading:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/paper-trading
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/paper-trading
+    ports:
+      - "9104:9104"
+    depends_on:
+      - signal-engine
+
+  websocket-hub:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/websocket-hub
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/websocket-hub
+    ports:
+      - "3001:3001"
+      - "9105:9105"
+    depends_on:
+      - redis
+      - event-bus
+
+  monitoring:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/monitoring
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/monitoring
+    ports:
+      - "9106:9106"
+    depends_on:
+      - event-bus
+
+  ai-copilot:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/ai-copilot
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/ai-copilot
+    ports:
+      - "9107:9107"
+    depends_on:
+      - event-bus
+
+  sentiment-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/sentiment-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/sentiment-engine
+    ports:
+      - "9108:9108"
+    depends_on:
+      - event-bus
+
+  quant-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/quant-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/quant-engine
+    ports:
+      - "9109:9109"
+    depends_on:
+      - market-normalizer
+      - sentiment-engine
+
+  execution-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/execution-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/execution-engine
+    ports:
+      - "9110:9110"
+    depends_on:
+      - quant-engine
+      - feature-flags
+
+  strategy-lab:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/strategy-lab
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/strategy-lab
+    ports:
+      - "9111:9111"
+    depends_on:
+      - event-bus
+
+  market-regime-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/market-regime-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/market-regime-engine
+    ports:
+      - "9112:9112"
+    depends_on:
+      - quant-engine
+
+  analytics-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/analytics-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/analytics-engine
+    ports:
+      - "9113:9113"
+    depends_on:
+      - paper-trading
+      - execution-engine
+      - strategy-lab
+
+  feature-flags:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/feature-flags
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/feature-flags
+    ports:
+      - "3014:3014"
+      - "9114:9114"
+    depends_on:
+      - event-bus
+
+  tenant-manager:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/tenant-manager
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/tenant-manager
+    ports:
+      - "9115:9115"
+    depends_on:
+      - event-bus
+
+  billing-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/billing-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/billing-engine
+    ports:
+      - "3016:3016"
+      - "9116:9116"
+    depends_on:
+      - tenant-manager
+
+  copy-trading:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/copy-trading
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/copy-trading
+    ports:
+      - "9117:9117"
+    depends_on:
+      - paper-trading
+      - tenant-manager
+
+  strategy-marketplace:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/strategy-marketplace
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/strategy-marketplace
+    ports:
+      - "9118:9118"
+    depends_on:
+      - strategy-lab
+      - billing-engine
+
+  public-api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/public-api
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/public-api
+    ports:
+      - "3020:3020"
+      - "9119:9119"
+    depends_on:
+      - tenant-manager
+      - billing-engine
+
+  social-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/social-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/social-engine
+    ports:
+      - "9120:9120"
+    depends_on:
+      - ai-copilot
+      - strategy-marketplace
+      - copy-trading
+
+  ranking-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/ranking-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/ranking-engine
+    ports:
+      - "9121:9121"
+    depends_on:
+      - analytics-engine
+      - strategy-marketplace
+
+  notification-center:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/notification-center
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/notification-center
+    ports:
+      - "9122:9122"
+    depends_on:
+      - ranking-engine
+      - compliance-core
+
+  compliance-core:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/compliance-core
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/compliance-core
+    ports:
+      - "9123:9123"
+    depends_on:
+      - execution-engine
+      - copy-trading
+
+  audit-forensics:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/audit-forensics
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/audit-forensics
+    ports:
+      - "9124:9124"
+    depends_on:
+      - event-bus
+
+  ledger-core:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/ledger-core
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/ledger-core
+    ports:
+      - "9125:9125"
+    depends_on:
+      - event-bus
+
+  wallet-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/wallet-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/wallet-engine
+    ports:
+      - "9126:9126"
+    depends_on:
+      - ledger-core
+
+  fraud-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/fraud-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/fraud-engine
+    ports:
+      - "9127:9127"
+    depends_on:
+      - event-bus
+
+  deposit-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/deposit-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/deposit-engine
+    ports:
+      - "9128:9128"
+    depends_on:
+      - event-bus
+
+  withdrawal-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/withdrawal-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/withdrawal-engine
+    ports:
+      - "9129:9129"
+    depends_on:
+      - wallet-engine
+      - fraud-engine
+
+  custody-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/custody-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/custody-engine
+    ports:
+      - "9130:9130"
+    depends_on:
+      - withdrawal-engine
+
+  payment-rails:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/payment-rails
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/payment-rails
+    ports:
+      - "9131:9131"
+    depends_on:
+      - custody-engine
+
+  settlement-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/settlement-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/settlement-engine
+    ports:
+      - "9132:9132"
+    depends_on:
+      - event-bus
+
+  treasury-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/treasury-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/treasury-engine
+    ports:
+      - "9133:9133"
+    depends_on:
+      - ledger-core
+
+  reconciliation-engine:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/reconciliation-engine
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/reconciliation-engine
+    ports:
+      - "9134:9134"
+    depends_on:
+      - treasury-engine
+      - deposit-engine
+
+  financial-audit:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node-service.Dockerfile
+      args:
+        SERVICE_PATH: services/financial-audit
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      SERVICE_PATH: services/financial-audit
+    ports:
+      - "9135:9135"
+    depends_on:
+      - ledger-core
+      - reconciliation-engine
+      - withdrawal-engine
+
+  ai-engine:
+    build:
+      context: services/ai-engine
+    env_file: .env
+    ports:
+      - "8000:8000"
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin
+    volumes:
+      - mongo-data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: neon
+      POSTGRES_PASSWORD: neon
+      POSTGRES_DB: neon_timeseries
+    volumes:
+      - timeseries-data:/var/lib/postgresql/data
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - event-bus
+      - market-stream
+      - market-normalizer
+      - signal-engine
+      - paper-trading
+      - websocket-hub
+      - monitoring
+      - ai-copilot
+      - sentiment-engine
+      - quant-engine
+      - execution-engine
+      - strategy-lab
+      - market-regime-engine
+      - analytics-engine
+      - feature-flags
+      - tenant-manager
+      - billing-engine
+      - copy-trading
+      - strategy-marketplace
+      - public-api
+      - social-engine
+      - ranking-engine
+      - notification-center
+      - compliance-core
+      - audit-forensics
+      - ledger-core
+      - wallet-engine
+      - fraud-engine
+      - deposit-engine
+      - withdrawal-engine
+      - custody-engine
+      - payment-rails
+      - settlement-engine
+      - treasury-engine
+      - reconciliation-engine
+      - financial-audit
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    restart: unless-stopped
+    ports:
+      - "3002:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./infrastructure/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  mongo-data:
+  redis-data:
+  rabbitmq-data:
+  grafana-data:
+
+  timeseries-data:

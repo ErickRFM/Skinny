@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: neon-quant-engine
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: neon-quant-engine
+  template:
+    metadata:
+      labels:
+        app: neon-quant-engine
+    spec:
+      containers:
+        - name: quant-engine
+          image: neon-ai/quant-engine:latest
+          envFrom:
+            - secretRef:
+                name: neon-runtime-secrets
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: neon-quant-engine
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: neon-quant-engine
+  minReplicas: 2
+  maxReplicas: 12
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 65
